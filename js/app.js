@@ -111,7 +111,10 @@ function renderResults() {
     invalidPrev = true;
     cum = { gpa: sem.gpa, hours: sem.hours };
   }
-  $('#prevGpa').classList.toggle('invalid', invalidPrev);
+  // Point out a half-filled previous record (one field filled, the other empty).
+  const { gpa: pg, hours: ph } = state.previous;
+  $('#prevGpa').classList.toggle('invalid', invalidPrev || (pg === '' && ph !== ''));
+  $('#prevHours').classList.toggle('invalid', pg !== '' && ph === '');
 
   const max = SCALES[state.scale].max;
   $('#semValue').textContent = sem.gpa.toFixed(2);

@@ -82,8 +82,13 @@ export function semesterGPA(courses, scale = 5) {
  */
 export function cumulativeGPA(courses, previous = { gpa: 0, hours: 0 }, scale = 5) {
   const max = getScale(scale).max;
-  const prevGpa = Number(previous.gpa) || 0;
-  const prevHours = Number(previous.hours) || 0;
+  const isBlank = (v) => v === '' || v === null || v === undefined;
+  // The previous record only counts when both the GPA and the hours are filled in.
+  // Otherwise a blank GPA would be read as 0 and drag the cumulative GPA down.
+  const usePrevious = !isBlank(previous.gpa) && !isBlank(previous.hours);
+  const prevGpa = usePrevious ? Number(previous.gpa) : 0;
+  const prevHours = usePrevious ? Number(previous.hours) : 0;
+  if (Number.isNaN(prevGpa) || Number.isNaN(prevHours)) throw new Error('Previous record must be numeric');
   if (prevGpa < 0 || prevGpa > max) throw new Error(`Previous GPA must be between 0 and ${max}`);
   if (prevHours < 0) throw new Error('Previous hours cannot be negative');
 

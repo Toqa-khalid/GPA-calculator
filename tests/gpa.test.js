@@ -54,6 +54,14 @@ test('cumulative GPA merges previous record', () => {
   assert.throws(() => cumulativeGPA([], { gpa: 4.5, hours: 10 }, 4));
 });
 
+test('an incomplete previous record is ignored instead of counted as 0', () => {
+  const courses = [{ grade: 'A+', hours: 15 }];
+  assert.deepEqual(cumulativeGPA(courses, { gpa: '', hours: '45' }, 5), { gpa: 5, hours: 15 });
+  assert.deepEqual(cumulativeGPA(courses, { gpa: '4', hours: '' }, 5), { gpa: 5, hours: 15 });
+  // a real GPA of 0 with hours still counts
+  assert.deepEqual(cumulativeGPA(courses, { gpa: '0', hours: '15' }, 4), { gpa: 2, hours: 30 });
+});
+
 test('academic standing per scale', () => {
   assert.equal(standing(4.6, 5), 'excellent');
   assert.equal(standing(3.8, 5), 'veryGood');
